@@ -1,0 +1,454 @@
+{
+  "knowledge_graph": {
+    "metadata": {
+      "title": "SAP Joule and Enterprise AI — Knowledge Graph",
+      "source": "Joule conversation transcript, July 24, 2026",
+      "version": "1.0",
+      "description": "Structured knowledge graph for use by AI models. Covers SAP Joule, Knowledge Graphs, GraphRAG, BDC, APIs, CDS Views, Metadata, Planning, Grounding, Agent Runtime, and related SAP AI technologies."
+    },
+
+    "concepts": [
+      {
+        "id": "joule",
+        "label": "SAP Joule",
+        "type": "product",
+        "definition": "SAP's generative AI copilot embedded across SAP's cloud portfolio, supporting natural language interaction",
+        "key_facts": [
+          "Over 1,800 pre-built skills covering ~80% of common SAP transactions",
+          "Operates within SAP's security framework — inherits access controls",
+          "Never uses customer data to train its models",
+          "Accessible on web and mobile, multi-language, cross-solution aware",
+          "Built on SAP BTP as the central architecture"
+        ],
+        "editions": ["Joule Base", "Joule Studio", "Joule for Consultants", "Joule for Developers"]
+      },
+      {
+        "id": "joule_skill",
+        "label": "Joule Skill",
+        "type": "component",
+        "definition": "A specific, focused capability representing a single deterministic, rule-based, API-driven task",
+        "key_facts": [
+          "Does NOT consume AI units",
+          "Rule-based and deterministic — same input always produces same output",
+          "Requires a name and a description (description drives routing accuracy)",
+          "Bound to an Action Project that connects to a BTP Destination",
+          "Types: Transactional, Analytical, Workflow Execution"
+        ]
+      },
+      {
+        "id": "joule_agent",
+        "label": "Joule Agent",
+        "type": "component",
+        "definition": "An autonomous, reasoning-based AI entity that adds planning, reasoning, and autonomous execution across multi-step business processes",
+        "key_facts": [
+          "DOES consume AI units (uses LLMs)",
+          "Operates on the Reason-to-Act paradigm",
+          "Active across Grounding, Planning, and Execution stages",
+          "Can call other agents for hierarchical multi-step workflows",
+          "Configured with: Goal, Expertise, Instructions, LLM, Skills, optional Human-in-the-Loop"
+        ]
+      },
+      {
+        "id": "sap_knowledge_graph",
+        "label": "SAP Knowledge Graph (Business AI Layer)",
+        "type": "platform_service",
+        "definition": "The semantic intelligence layer of the SAP Business AI Platform — a curated, SAP-managed semantic metadata graph encoding the meaning, structure, and relationships of SAP's business landscape",
+        "key_facts": [
+          "Covers 452,000 ABAP tables, 80,000 CDS views, 7.3 million data fields — as METADATA, not transactional data",
+          "Encodes 50 years of SAP business process expertise",
+          "Active across three stages: Grounding, Planning, Execution",
+          "Composed of three sub-graphs: KG for Grounding, KG for Planning, KG for Execution",
+          "Pre-built by SAP for standard S/4HANA objects — customers do not build standard metadata",
+          "Runs on SAP HANA Cloud Knowledge Graph Engine",
+          "Available only on SAP BTP",
+          "Built-in to Joule Agents — not an optional add-on"
+        ]
+      },
+      {
+        "id": "kg_grounding",
+        "label": "KG for Grounding",
+        "type": "sub_graph",
+        "definition": "First sub-graph of the SAP Knowledge Graph. Contains: ORD, CSN, Data Products",
+        "purpose": "Identifies the right data, APIs, and business objects before the agent acts",
+        "active_stage": "Stage 1 — Before execution"
+      },
+      {
+        "id": "kg_planning",
+        "label": "KG for Planning",
+        "type": "sub_graph",
+        "definition": "Second sub-graph of the SAP Knowledge Graph. Contains: Scenario Dependencies, Business Process Metadata, Agent Definitions",
+        "purpose": "Provides process dependencies and interface specs — agent knows what to do, in what order, through which interfaces",
+        "active_stage": "Stage 2 — During planning"
+      },
+      {
+        "id": "kg_execution",
+        "label": "KG for Execution",
+        "type": "sub_graph",
+        "definition": "Third sub-graph of the SAP Knowledge Graph. Contains: OpenAPI Specifications, OData Metadata (EDMX), Open Domain Model (ODM)",
+        "purpose": "Ensures every action respects business object relationships, governing rules, and downstream consequences",
+        "active_stage": "Stage 3 — During execution"
+      },
+      {
+        "id": "hana_kg_engine",
+        "label": "SAP HANA Cloud Knowledge Graph Engine",
+        "type": "database_service",
+        "definition": "Native RDF triple store (GA Q1 2025) that stores and queries triples using SPARQL, with SQL/SPARQL interoperability, RDFS/OWL reasoning, and SHACL validation",
+        "key_facts": [
+          "General-purpose RDF store — not SAP-specific in itself",
+          "Main interface: SPARQL_EXECUTE stored procedure",
+          "SPARQL_TABLE(): embeds SPARQL inside SQL",
+          "SQL_TABLE(): embeds SQL inside SPARQL",
+          "Graph Store API: POST /sap/kg/service/rdf-graph-store",
+          "Supports batch inferencing per W3C OWL 2 RL rules",
+          "Requires explicit engine privileges for access"
+        ]
+      },
+      {
+        "id": "sap_bdc",
+        "label": "SAP Business Data Cloud",
+        "type": "platform_service",
+        "definition": "SAP's unified data and analytics backbone — provides real-time, governed access to business data across SAP and non-SAP sources",
+        "key_facts": [
+          "The 'data layer' that complements the KG's 'semantic layer'",
+          "Provides: unified data access, semantic layer, real-time data, zero-copy access, single source of truth",
+          "BDC data products seed and enrich the Knowledge Graph",
+          "Can be used without in standalone BTP formation with Datasphere + SAC"
+        ]
+      },
+      {
+        "id": "cds_view",
+        "label": "CDS View (Core Data Services View)",
+        "type": "s4hana_artifact",
+        "definition": "A semantic data model layer in S/4HANA providing structured, annotated, business-meaningful representation of underlying ABAP table data",
+        "key_facts": [
+          "SAP KG encodes metadata for 80,000 standard CDS views",
+          "Must be exposed via OData annotation or ABAP RAP Service Binding",
+          "CSN (Core Schema Notation) = JSON representation, convertible to RDF triples",
+          "Custom CDS views require explicit triple ingestion",
+          "Custom CDS views as external APIs to non-SAP systems = NOT permitted (API Policy v4/2026)"
+        ],
+        "example_views": ["I_BillingDocumentItem", "I_SalesOrder", "I_SalesOrderItem", "C_SalesOrderItemFS", "I_PurchaseContract"]
+      },
+      {
+        "id": "odata_api",
+        "label": "OData API",
+        "type": "interface",
+        "definition": "Open Data Protocol REST API — the primary interface through which Joule Agents invoke live transactional data and execute actions on S/4HANA at runtime",
+        "key_facts": [
+          "V2 (IWFND) and V4 (ABAP RAP) both supported",
+          "EDMX metadata becomes RDF triples in KG for Execution sub-graph",
+          "Actual data fetched live at query time — never stored as triples",
+          "Supports: $filter, $select, $expand, $apply=aggregate()"
+        ],
+        "example_services": ["API_BILLING_DOCUMENT_SRV", "API_SALES_ORDER_SRV", "API_OUTBOUND_DELIVERY_SRV", "API_SALESDOCUMENTS_AI_SRV", "API_BUSINESS_PARTNER"]
+      },
+      {
+        "id": "sap_graph_api",
+        "label": "SAP Graph API",
+        "type": "platform_service",
+        "definition": "A unified, graph-based API capability within SAP Integration Suite that consolidates SAP's fragmented API landscape into one connected, queryable endpoint via OData v4 and GraphQL",
+        "key_facts": [
+          "Does NOT store data — acts as middleware",
+          "4,500+ entities, 4,000+ connections out of the box",
+          "Requires SAP API Management to be activated first",
+          "Underscore prefix (_SoldToParty) = automatic cross-entity association",
+          "No CSRF token required",
+          "GraphQL and OData v4 access the same Business Data Graph"
+        ]
+      },
+      {
+        "id": "graphrag",
+        "label": "GraphRAG",
+        "type": "technique",
+        "definition": "Technique combining Knowledge Graph traversal with Retrieval-Augmented Generation. NL → vector similarity → KG entity → SPARQL → structured results → LLM response",
+        "pipeline_steps": [
+          "1. User asks NL question",
+          "2. LLM matches question against vector DB of KG node descriptions",
+          "3. KG query (SPARQL) generated using matched entity identifier",
+          "4. KG returns precise structured relationship data",
+          "5. LLM generates NL response grounded in structured data"
+        ]
+      },
+      {
+        "id": "text2sparql",
+        "label": "text2SPARQL",
+        "type": "component",
+        "definition": "An LLM-based component that converts natural language queries into SPARQL queries for execution against the Knowledge Graph triple store",
+        "key_facts": [
+          "Uses the LLM itself for conversion — not rule-based",
+          "Produces SPARQL that identifies correct API, entity set, field names, and filter parameters",
+          "Results passed as grounding context to LLM",
+          "Eliminates API/field hallucination"
+        ]
+      },
+      {
+        "id": "rdf_triple",
+        "label": "RDF Triple",
+        "type": "data_structure",
+        "definition": "A subject-predicate-object statement representing a single semantic fact in a knowledge graph",
+        "what_becomes_triples": ["OData EDMX metadata (entity sets, fields, relationships)", "OpenAPI specifications", "Ontology definitions", "Inferred relationships from OWL/RDFS", "CDS view metadata (CSN files)"],
+        "what_does_not": ["Actual transactional data (billing document records, revenue figures)", "Live business records", "Analytical aggregations"],
+        "examples": [
+          "abaptable:EKKO → s4:relatedBusinessObject → bo:PurchaseOrder",
+          "cdsview:I_PurchaseContract → cds:baseTable → abaptable:EKKO",
+          "entitySet:I_PurchaseContract → kg:exposedVia → odata:API_PURCHASECONTRACT_SRV",
+          "A_BillingDocumentItem → hasField → NetAmount"
+        ]
+      },
+      {
+        "id": "sparql",
+        "label": "SPARQL",
+        "type": "query_language",
+        "definition": "SPARQL Protocol and RDF Query Language — the query language for RDF graphs stored in the Knowledge Graph triple store",
+        "key_facts": [
+          "Main HANA interface: SPARQL_EXECUTE stored procedure",
+          "SPARQL_TABLE(): embed SPARQL inside SQL",
+          "SQL_TABLE(): embed SQL inside SPARQL",
+          "Best for: structural traversal, relationship following",
+          "Complemented by SQL for: numeric aggregation",
+          "Requires explicit engine privileges"
+        ]
+      },
+      {
+        "id": "joule_studio",
+        "label": "Joule Studio",
+        "type": "development_environment",
+        "definition": "SAP's low-code/no-code development environment inside SAP Build for building custom Joule Skills and Agents",
+        "build_objects": ["Action Project", "Joule Skill", "Joule Agent"],
+        "timeouts": {"synchronous": "15 seconds", "asynchronous": "5 minutes"}
+      },
+      {
+        "id": "action_project",
+        "label": "Action Project",
+        "type": "configuration_artifact",
+        "definition": "A Joule Studio configuration that bridges a Skill to a specific callable backend API endpoint. Defines: OData operation, input/output mapping, parameter validation, points to BTP Destination",
+        "key_fact": "Without Action Project, Joule responds: 'I am unable to directly retrieve information due to system limitations'"
+      },
+      {
+        "id": "btp_destination",
+        "label": "BTP Destination",
+        "type": "configuration_artifact",
+        "definition": "SAP BTP Cockpit configuration storing runtime connectivity: URL, authentication, credentials, and Joule-specific properties",
+        "required_properties": {
+          "sap.applicationdevelopment.actions.enabled": "true",
+          "sap.processautomation.enabled": "true",
+          "sap.build.usage": "odata_gen"
+        }
+      },
+      {
+        "id": "api_management",
+        "label": "SAP Integration Suite API Management",
+        "type": "platform_service",
+        "definition": "API governance capability within SAP Integration Suite providing proxies, security policies, rate limiting, mediation, analytics, and developer hub",
+        "required_roles": ["Integration_Provisioner", "APIManagement.SelfService.Administrator", "AuthGroup.SelfService.Admin"],
+        "key_fact": "Not absolutely required (direct BTP Destination works for PoC); recommended for production"
+      },
+      {
+        "id": "human_in_the_loop",
+        "label": "Human-in-the-Loop",
+        "type": "design_pattern",
+        "definition": "Agent design pattern where agent reasons autonomously but requires human approval before consequential write operations",
+        "trigger_conditions": ["Write operations impacting business records", "High-value financial actions", "Significant data changes affecting multiple records"]
+      },
+      {
+        "id": "api_policy_v4",
+        "label": "SAP API Policy v4/2026",
+        "type": "governance_policy",
+        "definition": "SAP's formal API governance policy establishing enforceable rules for API usage including rate limits, prohibitions on internal API use for AI, and restriction of AI access to SAP-endorsed pathways",
+        "allowed_pathways": ["Published APIs on SAP Business Accelerator Hub", "SAP Graph API", "SAP Business Data Cloud", "Joule", "Agent Gateway"],
+        "prohibited": ["Internal OData services", "Custom CDS views as external APIs to non-SAP systems", "ODP-RFC from non-SAP callers", "Using SAP APIs to feed AI systems outside endorsed pathways"]
+      },
+      {
+        "id": "rdb_to_rdf",
+        "label": "RDB-to-RDF Mapping",
+        "type": "process",
+        "definition": "Process of converting relational database schema into RDF triples following W3C mapping rules",
+        "steps": [
+          "1. Extract metadata: tables, columns, primary/foreign keys, data types",
+          "2. Develop ontology: classes, properties, rules, axioms",
+          "3. Apply W3C RDB-to-RDF direct mapping rules",
+          "4. Load triples via Python hdbcli, Graph Store API, or SPARQL_EXECUTE",
+          "5. Optional: run batch inferencing for derived triples"
+        ],
+        "mapping_rules": ["Entity set → class", "Field → property", "Foreign key → relational property", "Primary key → unique URI"]
+      },
+      {
+        "id": "dialog_manager",
+        "label": "Dialog Manager / Scenario Catalog",
+        "type": "component",
+        "definition": "Runtime component that analyses user prompts, extracts intent, and routes to matching Joule Skill via similarity search against the Scenario Catalog",
+        "key_fact": "Skill description quality IS routing accuracy — poor descriptions cause wrong skill invocation"
+      },
+      {
+        "id": "sap_btp",
+        "label": "SAP BTP (Business Technology Platform)",
+        "type": "platform",
+        "definition": "SAP's cloud platform providing the foundational infrastructure for all SAP Business AI capabilities",
+        "key_fact": "The non-negotiable 'substrate' — no AI capabilities function without it",
+        "mandatory_services": ["Global Account", "Cloud Identity Services (IAS+IPS)", "Cloud Foundry runtime", "Destination service", "SAP Build Work Zone"]
+      },
+      {
+        "id": "sac_just_ask",
+        "label": "SAP Analytics Cloud Just Ask",
+        "type": "feature",
+        "definition": "SAC feature enabling natural language queries against indexed analytical models for aggregated business insights",
+        "supported_models": ["Acquired SAC models", "SAP Datasphere analytical views"],
+        "not_supported": ["Live HANA connections", "Raw S/4HANA CDS view connections"],
+        "key_fact": "Requires SAP Datasphere analytical view — not raw S/4HANA data"
+      }
+    ],
+
+    "relationships": [
+      {"from": "joule", "to": "joule_skill", "type": "invokes", "description": "Joule invokes Skills to perform deterministic business actions"},
+      {"from": "joule_agent", "to": "joule_skill", "type": "orchestrates", "description": "Agent holds multiple skills and selects which to invoke based on user intent"},
+      {"from": "joule_agent", "to": "sap_knowledge_graph", "type": "grounded_by", "description": "KG is active across all three stages of every agent operation"},
+      {"from": "sap_knowledge_graph", "to": "kg_grounding", "type": "composed_of"},
+      {"from": "sap_knowledge_graph", "to": "kg_planning", "type": "composed_of"},
+      {"from": "sap_knowledge_graph", "to": "kg_execution", "type": "composed_of"},
+      {"from": "sap_knowledge_graph", "to": "hana_kg_engine", "type": "runs_on"},
+      {"from": "sap_knowledge_graph", "to": "sap_bdc", "type": "semantic_bridge_to", "description": "KG serves as semantic bridge between Joule Agents and BDC"},
+      {"from": "cds_view", "to": "sap_knowledge_graph", "type": "metadata_feeds", "description": "CSN files from CDS views are transformed into RDF triples in the KG"},
+      {"from": "odata_api", "to": "kg_execution", "type": "edmx_feeds", "description": "OData EDMX metadata is ingested as triples into KG for Execution sub-graph"},
+      {"from": "api_management", "to": "kg_execution", "type": "openapi_enables", "description": "Publishing OpenAPI specs via API Management makes them available for KG ingestion"},
+      {"from": "sap_graph_api", "to": "sap_knowledge_graph", "type": "complementary", "description": "Graph API provides data access; KG provides semantic intelligence"},
+      {"from": "graphrag", "to": "text2sparql", "type": "uses"},
+      {"from": "text2sparql", "to": "sparql", "type": "generates"},
+      {"from": "sparql", "to": "hana_kg_engine", "type": "executes_against"},
+      {"from": "joule_skill", "to": "action_project", "type": "bound_to"},
+      {"from": "action_project", "to": "btp_destination", "type": "points_to"},
+      {"from": "btp_destination", "to": "api_management", "type": "routes_through"},
+      {"from": "api_management", "to": "odata_api", "type": "proxies"},
+      {"from": "joule_studio", "to": "action_project", "type": "creates"},
+      {"from": "joule_studio", "to": "joule_skill", "type": "creates"},
+      {"from": "joule_studio", "to": "joule_agent", "type": "creates"},
+      {"from": "dialog_manager", "to": "joule_skill", "type": "routes_to"},
+      {"from": "joule_agent", "to": "human_in_the_loop", "type": "implements", "condition": "for consequential write operations"},
+      {"from": "api_policy_v4", "to": "api_management", "type": "governs"},
+      {"from": "rdb_to_rdf", "to": "hana_kg_engine", "type": "loads_triples_into"},
+      {"from": "sap_btp", "to": "sap_knowledge_graph", "type": "hosts"},
+      {"from": "sap_btp", "to": "hana_kg_engine", "type": "hosts"},
+      {"from": "sac_just_ask", "to": "joule", "type": "analytical_path_for"}
+    ],
+
+    "dependencies": [
+      {"concept": "joule_agent", "depends_on": "sap_knowledge_graph", "type": "required", "reason": "KG is architecturally built into every agent operation"},
+      {"concept": "joule_agent", "depends_on": "sap_btp", "type": "required", "reason": "All AI capabilities require BTP as substrate"},
+      {"concept": "joule_skill", "depends_on": "action_project", "type": "required", "reason": "Without Action Project, skill cannot call any backend API"},
+      {"concept": "action_project", "depends_on": "btp_destination", "type": "required", "reason": "Action Project requires a registered BTP Destination"},
+      {"concept": "sap_knowledge_graph", "depends_on": "hana_kg_engine", "type": "required", "reason": "Business AI KG layer runs on HANA Cloud KG Engine"},
+      {"concept": "sap_graph_api", "depends_on": "api_management", "type": "required", "reason": "SAP API Management must be activated first — Graph requires it mandatorily"},
+      {"concept": "sac_just_ask", "depends_on": "cds_view", "type": "indirect", "reason": "Analytical model built on Datasphere view which is built from CDS view data"},
+      {"concept": "graphrag", "depends_on": "sap_knowledge_graph", "type": "required", "reason": "GraphRAG requires a KG as the structured knowledge source"},
+      {"concept": "text2sparql", "depends_on": "hana_kg_engine", "type": "required", "reason": "Generated SPARQL executes against the HANA KG Engine triple store"},
+      {"concept": "joule_agent", "depends_on": "sap_bdc", "type": "recommended", "reason": "BDC provides unified real-time data for agent reasoning (not technically required for S/4HANA-only use cases)"},
+      {"concept": "custom_cds_triple_ingestion", "depends_on": "rdb_to_rdf", "type": "required", "reason": "Custom CDS metadata must go through RDB-to-RDF mapping before KG can use it"}
+    ],
+
+    "misconceptions": [
+      {
+        "id": "m1",
+        "misconception": "SAP Knowledge Graph is just a triple store database",
+        "correct": "There are two layers: HANA Cloud KG Engine (the triple store infrastructure) and SAP Knowledge Graph Business AI Layer (the curated SAP-specific semantic content built on top). Knowing about one does not mean knowing about the other."
+      },
+      {
+        "id": "m2",
+        "misconception": "SAP Knowledge Graph contains full ERP transactional data converted into a knowledge graph",
+        "correct": "The KG stores METADATA and SEMANTIC RELATIONSHIPS — what things mean and how they connect. Actual transactional data (revenue figures, billing records) remains in S/4HANA's relational tables and is fetched live via OData at query time."
+      },
+      {
+        "id": "m3",
+        "misconception": "Triple conversion happens automatically when you publish an API in API Management",
+        "correct": "Publishing in API Management and triple conversion are two separate steps. For SAP's standard APIs, SAP already pre-ingested the triples. For custom APIs, an explicit RDB-to-RDF mapping and loading step is required after API publishing."
+      },
+      {
+        "id": "m4",
+        "misconception": "A Joule Agent can directly invoke an API once the KG has identified which API is relevant",
+        "correct": "The KG is a semantic engine, not an execution engine. It cannot hold live endpoints or credentials. The Skill + Action Project + BTP Destination chain provides the execution bridge the KG lacks."
+      },
+      {
+        "id": "m5",
+        "misconception": "One skill against one API covers all questions for that domain",
+        "correct": "SD questions span multiple APIs (Sales Order, Delivery, Billing, Document Flow). The correct architecture is: one agent orchestrating multiple skills, one skill per API/capability."
+      },
+      {
+        "id": "m6",
+        "misconception": "SAP Graph API and SAP Knowledge Graph are the same technology",
+        "correct": "SAP Graph API = developer-facing unified data access layer (OData v4/GraphQL). SAP Knowledge Graph = AI-facing semantic grounding engine (SPARQL/text2SPARQL). They serve different purposes and work at different layers of the same execution chain."
+      },
+      {
+        "id": "m7",
+        "misconception": "Joule Skills do not consume AI units, therefore agents do not either",
+        "correct": "Skills do NOT consume AI units (deterministic, no LLM). Agents DO consume AI units (use LLMs for reasoning). This is a critical distinction for licensing and cost modeling."
+      },
+      {
+        "id": "m8",
+        "misconception": "Custom CDS views can freely be used as external APIs to feed AI or non-SAP systems",
+        "correct": "SAP API Policy v4/2026 explicitly prohibits using custom CDS views as external APIs to non-SAP systems. They are permitted for Fiori apps, embedded analytics, and internal modelling only."
+      }
+    ],
+
+    "comparisons": [
+      {
+        "id": "c1",
+        "title": "Joule Skills vs. Joule Agents",
+        "skills": {"nature": "Rule-based, deterministic", "ai_units": "None", "scope": "Single-step", "complexity": "Simple, predefined"},
+        "agents": {"nature": "Autonomous, reasoning-based", "ai_units": "Consumed (LLMs used)", "scope": "Multi-step", "complexity": "Complex, adaptive"}
+      },
+      {
+        "id": "c2",
+        "title": "SAP Knowledge Graph vs. SAP Business Data Cloud",
+        "kg": {"role": "Semantic intelligence layer", "answers": "What does this mean? How are these related? Which API?", "contains": "Semantic metadata, relationships, process dependencies"},
+        "bdc": {"role": "Unified data layer", "answers": "What is the actual data? What are current figures?", "contains": "Actual business transactions, KPIs, master data"}
+      },
+      {
+        "id": "c3",
+        "title": "SAP Graph API vs. SAP Knowledge Graph",
+        "graph_api": {"purpose": "Unified API for data access", "target": "Developers", "stores_data": false, "protocol": "OData v4 / GraphQL"},
+        "knowledge_graph": {"purpose": "Semantic grounding engine", "target": "AI Agents", "stores_data": "Metadata only (RDF triples)", "protocol": "SPARQL / text2SPARQL"}
+      },
+      {
+        "id": "c4",
+        "title": "Knowledge Graph vs. Vector RAG",
+        "kg": {"strengths": "Precise, structured, relationship-aware, no hallucination for encoded facts", "weaknesses": "Cannot be queried directly in natural language"},
+        "vector_rag": {"strengths": "Natural language access, flexible retrieval", "weaknesses": "Poor at structural relationships, inconsistent results, weak numeric filtering"},
+        "graphrag": {"combines": "Natural language access via vector similarity + KG precision via SPARQL traversal"}
+      },
+      {
+        "id": "c5",
+        "title": "SPARQL vs. SQL",
+        "sparql": {"data_model": "RDF graph (triples)", "best_for": "Structural traversal, relationship following", "sap_use": "Identify relevant entities/APIs"},
+        "sql": {"data_model": "Relational (tables, rows)", "best_for": "Aggregation, numeric filtering, ordering", "sap_use": "Aggregate numeric values from SPARQL-identified entities"}
+      }
+    ],
+
+    "glossary_keys": [
+      "ABAP", "Action Project", "API Management", "API Policy v4/2026", "API Proxy", "API Provider",
+      "Batch Inferencing", "BDC", "BDG (Business Data Graph)", "BTP", "BTP Destination",
+      "CDS View", "CSN (Core Schema Notation)", "Dialog Manager",
+      "EDMX", "Follow Your Nose",
+      "Generative AI Hub", "Graph Store API", "GraphQL", "GraphRAG",
+      "hana-ml", "hdbcli", "Human-in-the-Loop",
+      "Intent Recognition", "Integration Suite",
+      "Just Ask (SAC)",
+      "KG for Execution", "KG for Grounding", "KG for Planning",
+      "LLM",
+      "MCP (Model Context Protocol)", "Metadata Ingestion", "Multi-Agent Orchestration",
+      "ODM (Open Domain Model)", "OData", "OData EDMX", "OpenAPI Specification", "ORD", "OWL",
+      "R2RML", "RAG", "RDB-to-RDF Mapping", "RDF", "RDF Triple", "RDFS", "Reason-to-Act",
+      "S/4HANA", "SAC Just Ask", "SAP BDC", "SAP BTP", "SAP Build", "SAP Graph API", "SAP Knowledge Graph",
+      "SAP HANA Cloud Knowledge Graph Engine", "Scenario Catalog", "SHACL", "SPARQL", "SPARQL_EXECUTE",
+      "SPARQL_TABLE()", "SQL_TABLE()", "text2SPARQL", "Triple Store", "Turtle",
+      "URI", "Vector Database"
+    ],
+
+    "open_questions_summary": [
+      "What is the exact ontology schema (top-level classes, properties) of the SAP Knowledge Graph Business AI layer?",
+      "How does SAP's iterative use-case-driven KG build work in practice — is there a public catalog of covered objects?",
+      "Is text2SPARQL available as a standalone service, or is it embedded within Joule's runtime only?",
+      "How exactly does the Agent Gateway work and how does it compare to API Management for agent use cases?",
+      "What are the exact licensing and AI unit consumption rates for different Joule Agent operation types?",
+      "How does row-level security (company code, plant restrictions) flow through Joule Agent API calls?",
+      "What is the full multi-agent orchestration architecture — how do agents communicate with sub-agents?"
+    ]
+  }
+}
